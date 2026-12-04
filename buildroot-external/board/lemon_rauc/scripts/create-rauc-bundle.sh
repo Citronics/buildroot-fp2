@@ -14,26 +14,8 @@ rm -rf "${BUNDLE_DIR}"
 rm -rf "${IMAGES_DIR}/update.raucb"
 mkdir -p "${BUNDLE_DIR}"
 
-# Create a generic boot image for the bundle
-# This will be customized by RAUC install hook for the target slot
-echo "Creating generic boot image for bundle..."
-BOOT_STAGING="${IMAGES_DIR}/boot_bundle_staging"
-rm -rf "${BOOT_STAGING}"
-mkdir -p "${BOOT_STAGING}/extlinux"
-
-# Copy boot files
-cp "${IMAGES_DIR}/zImage" "${BOOT_STAGING}/"
-cp "${IMAGES_DIR}/initramfs.gz" "${BOOT_STAGING}/"
-cp "${IMAGES_DIR}/qcom-msm8974pro-fairphone-fp2.dtb" "${BOOT_STAGING}/"
-
-# Copy generic extlinux.conf (will be modified by install hook)
-cp "${BOARD_DIR}/extlinux/extlinux.conf" "${BOOT_STAGING}/extlinux/"
-
-# Create boot image
-genext2fs -b $((64 * 1024)) \
-    -d "${BOOT_STAGING}" \
-    -L "boot" \
-    "${BUNDLE_DIR}/boot.img"
+# Both slots boot the same /boot image: boot.scr gives the kernel its slot
+cp "${IMAGES_DIR}/boot-A.ext2" "${BUNDLE_DIR}/boot.img"
 
 # Copy rootfs and boot images
 echo "Copying rootfs image..."

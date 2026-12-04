@@ -1,107 +1,78 @@
 #!/bin/sh
-# RAUC custom bootloader backend for lk2nd with U-Boot environment support
+# RAUC custom bootloader backend: keeps the slot state that boot.scr reads,
+# bootstate.txt on the first partition of the image (FAT, mounted on
+# /mnt/bootstate). Same variables and meaning as RAUC's U-Boot backend:
+# BOOT_ORDER lists the slots by priority, BOOT_<slot>_LEFT the boot attempts
+# left to each (3 for a good slot, 0 for a bad one).
+set -eu
 
-# Disable colors
-export TERM=dumb
-export NO_COLOR=1
+STATE=/mnt/bootstate/bootstate.txt
 
-set -e
-
-# U-Boot configuration
-UBOOT_ENV_PART="/dev/mmcblk0p20"
-UBOOT_ENV_OFFSET=$((0x10000))
-UBOOT_ENV_SIZE=$((0x20000))
-
-# Helper functions
-uboot_env_get() {
-    local var="$1"
-    fw_printenv -n "$var" 2>/dev/null || echo ""
+load() {
+	BOOT_ORDER="A B"
+	BOOT_A_LEFT=3
+	BOOT_B_LEFT=3
+	[ -f "$STATE" ] || return 0
+	# U-Boot's "env export -t" ends the file with a NUL
+	eval "$(tr -d '\000' < "$STATE" |
+		sed -n -E "s/^(BOOT_ORDER|BOOT_[AB]_LEFT)=([AB 0-9]*)$/\1='\2'/p")"
 }
 
-uboot_env_set() {
-    local var="$1"
-    local value="$2"
-    fw_setenv "$var" "$value"
+save() {
+	printf 'BOOT_A_LEFT=%s\nBOOT_B_LEFT=%s\nBOOT_ORDER=%s\n' \
+		"$BOOT_A_LEFT" "$BOOT_B_LEFT" "$BOOT_ORDER" > "$STATE.new"
+	sync
+	mv "$STATE.new" "$STATE"
+	sync
 }
 
-get_booted_slot() {
-    local root_dev=$(awk '$2 == "/" {print $1}' /proc/mounts)
-    case "$root_dev" in
-        */dev/mmcblk0p20p5) echo "A" ;;  # rootfs.0
-        */dev/mmcblk0p20p6) echo "B" ;;  # rootfs.1
-        *) echo "unknown" ;;
-    esac
+check_slot() {
+	case "${1:-}" in
+	A|B) ;;
+	*) echo "bootloader-custom-backend: invalid slot '${1:-}'" >&2; exit 1 ;;
+	esac
 }
 
-# Ensure default values (BOOT_B_LEFT=3 instead of 0)
-ensure_env_defaults() {
-    local order=$(uboot_env_get BOOT_ORDER)
-    if [ -z "$order" ]; then
-        fw_setenv BOOT_ORDER "B A" 2>/dev/null || true  # Prefer B by default
-        fw_setenv BOOT_A_LEFT "3" 2>/dev/null || true
-        fw_setenv BOOT_B_LEFT "3" 2>/dev/null || true   # Corrige BOOT_B_LEFT=3
-    fi
-}
+left() { eval "echo \$BOOT_$1_LEFT"; }
+set_left() { eval "BOOT_$1_LEFT=$2"; }
 
-case "$1" in
-    get-primary)
-        ensure_env_defaults
-        # RAUC contract: get-primary must return the NEXT slot (from BOOT_ORDER)
-        BOOT_ORDER=$(uboot_env_get BOOT_ORDER)
-        if [ -n "$BOOT_ORDER" ]; then
-            echo "$BOOT_ORDER" | awk '{print $1}'
-        else
-            echo "A"  # reasonable default
-        fi
-        ;;
-
-    set-primary)
-        ensure_env_defaults
-        SLOT="$2"
-        if [ "$SLOT" = "A" ]; then
-            uboot_env_set BOOT_ORDER "A B"
-            uboot_env_set BOOT_A_LEFT "3"
-        elif [ "$SLOT" = "B" ]; then
-            uboot_env_set BOOT_ORDER "B A"
-            uboot_env_set BOOT_B_LEFT "3"
-        else
-            echo "ERROR: Invalid slot: $SLOT" >&2
-            exit 1
-        fi
-        ;;
-
-    get-state)
-        ensure_env_defaults
-        SLOT="$2"
-        LEFT=$(uboot_env_get "BOOT_${SLOT}_LEFT")
-        if [ -z "$LEFT" ] || [ "$LEFT" -eq 0 ]; then
-            echo "bad"
-        elif [ "$LEFT" -eq 3 ]; then
-            echo "good"
-        else
-            echo "$LEFT"
-        fi
-        ;;
-
-    set-state)
-        ensure_env_defaults
-        SLOT="$2"
-        STATE="$3"
-        case "$STATE" in
-            good) uboot_env_set "BOOT_${SLOT}_LEFT" "3" ;;
-            bad) uboot_env_set "BOOT_${SLOT}_LEFT" "0" ;;
-            [0-9]*) uboot_env_set "BOOT_${SLOT}_LEFT" "$STATE" ;;
-            *) echo "ERROR: Invalid state: $STATE" >&2; exit 1 ;;
-        esac
-        ;;
-
-    get-booted-slot)
-        get_booted_slot
-        ;;
-
-    *)
-        echo "ERROR: Unknown command: $1" >&2
-        echo "Usage: $0 {get-primary|set-primary|get-state|set-state|get-booted-slot}" >&2
-        exit 1
-        ;;
+load
+case "${1:-}" in
+get-primary)
+	for slot in $BOOT_ORDER; do
+		if [ "$(left "$slot")" -gt 0 ]; then
+			echo "$slot"
+			exit 0
+		fi
+	done
+	exit 1
+	;;
+set-primary)
+	check_slot "${2:-}"
+	other=A
+	[ "$2" = A ] && other=B
+	BOOT_ORDER="$2 $other"
+	set_left "$2" 3
+	save
+	;;
+get-state)
+	check_slot "${2:-}"
+	if [ "$(left "$2")" -gt 0 ]; then echo good; else echo bad; fi
+	;;
+set-state)
+	check_slot "${2:-}"
+	case "${3:-}" in
+	good) set_left "$2" 3 ;;
+	bad) set_left "$2" 0 ;;
+	*) echo "bootloader-custom-backend: invalid state '${3:-}'" >&2; exit 1 ;;
+	esac
+	save
+	;;
+get-current)
+	sed -n 's/.*rauc\.slot=\([AB]\).*/\1/p' /proc/cmdline
+	;;
+*)
+	echo "usage: $0 get-primary | set-primary SLOT | get-state SLOT | set-state SLOT good|bad | get-current" >&2
+	exit 1
+	;;
 esac

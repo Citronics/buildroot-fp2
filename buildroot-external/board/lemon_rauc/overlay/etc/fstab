@@ -6,4 +6,5 @@ configfs    /sys/kernel/config  configfs  defaults                              
 tmpfs       /run                tmpfs     defaults,nosuid,nodev,mode=0755           0 0
 tmpfs       /tmp                tmpfs     defaults,nosuid,nodev,mode=1777           0 0
 
+/dev/mmcblk0p20p1  /mnt/bootstate          vfat      defaults                                  0 0
 /dev/mmcblk0p20p7  /mnt/data               ext4      defaults                                  0 2

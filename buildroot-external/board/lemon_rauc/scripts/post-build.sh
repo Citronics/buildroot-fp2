@@ -1,29 +1,17 @@
-#!/bin/bash
-# Post-build script for Lemon RAUC configuration
+#!/bin/sh
+# Post-build of the Lemon RAUC image.
+set -eu
 
-set -e
+BOARD_DIR="$(dirname "$0")/.."
 
-TARGET_DIR=$1
-BOARD_DIR="$(dirname $0)/.."
-
-mkdir -p "${TARGET_DIR}/boot"
-mkdir -p "${TARGET_DIR}/mnt/data"
-
-echo "=== Lemon RAUC Post-Build Script ==="
-
-# Generate test certificates if they don't exist
-if [ ! -f "${BOARD_DIR}/overlay/etc/rauc/ca.cert.pem" ]; then
-    echo "Generating RAUC test certificates..."
-    "${BOARD_DIR}/scripts/generate-certs.sh"
+if [ ! -f "$BOARD_DIR/overlay/etc/rauc/ca.cert.pem" ]; then
+	"$BOARD_DIR/scripts/generate-certs.sh"
+	cp "$BOARD_DIR/overlay/etc/rauc/ca.cert.pem" "$TARGET_DIR/etc/rauc/"
 fi
+# The signing key stays on the build host: a device needs only the certificate
+rm -f "$TARGET_DIR/etc/rauc/ca.key.pem"
 
-# Create RAUC status directory
-mkdir -p "${TARGET_DIR}/data/rauc"
+mkdir -p "$TARGET_DIR/boot" "$TARGET_DIR/mnt/bootstate" "$TARGET_DIR/mnt/data"
 
-# Create mount points for both slots
-mkdir -p "${TARGET_DIR}/mnt/rauc/slot-a"
-mkdir -p "${TARGET_DIR}/mnt/rauc/slot-b"
-
-echo "=== Post-build configuration complete ==="
-
-date +%s > "${TARGET_DIR}/etc/build-timestamp"
+# S01fakeclock sets the clock from it until the network gives the time
+date +%s > "$TARGET_DIR/etc/build-timestamp"
