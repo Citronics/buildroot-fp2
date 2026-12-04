@@ -26,7 +26,7 @@ if BR2_PACKAGE_CITRONICS_INITRAMFS
 
 config BR2_PACKAGE_CITRONICS_INITRAMFS_VERSION
 	string "version"
-	default "v1.1.2.8"
+	default "v1.1.2.9"
 	help
 	  A tag or commit of github.com/Citronics/initramfs.
 
