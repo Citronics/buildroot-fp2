@@ -24,9 +24,9 @@ make -C output
 
 ## Install
 
-1. Install U-Boot once: with the phone in fastboot mode, `fastboot flash boot u-boot-fp2.img` ([details](./docs/bootloader.md)).
+1. Install U-Boot once: with the phone in fastboot mode, `fastboot flash boot u-boot-fp2.img` ([details](./docs/bootloader.md)). Over an older U-Boot, run `env default -a; saveenv` at its prompt once, or its saved environment keeps the old boot order.
 2. Decompress a downloaded image (`xz -d buildroot-lime-fp2.img.xz`) and write it to one of:
-   * a USB disk or a microSD card, the whole disk and not a partition: `dd if=buildroot-lime-fp2.img of=/dev/sdX bs=4M conv=fsync`. U-Boot boots a USB disk first, then the microSD card, then the eMMC.
+   * a USB disk or a microSD card, the whole disk and not a partition: `dd if=buildroot-lime-fp2.img of=/dev/sdX bs=4M conv=fsync`. When the phone's USB port is a host (the Lime in Default mode, or an OTG adapter), U-Boot boots a USB disk first; then the microSD card, then the eMMC.
    * the eMMC, as a sparse image (`img2simg` is in Debian's `android-sdk-libsparse-utils`), with the phone in fastboot mode:
      ```sh
      img2simg buildroot-lime-fp2.img sparse-buildroot-lime-fp2.img

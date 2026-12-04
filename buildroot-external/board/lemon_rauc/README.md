@@ -23,7 +23,7 @@ lk2nd starts
   ↓
 Reads BOOT_ORDER from U-Boot env (e.g., "B A")
   ↓
-Reads boot configuration (U-Boot env location and boot slot offsets) from extlinux.conf
+Uses the U-Boot env location and boot slot offsets compiled into it
   ↓
 If BOOT_ORDER starts with "B": select boot partition at offset rauc_boot_offset_b
 If BOOT_ORDER starts with "A": select boot partition at offset rauc_boot_offset_a
@@ -34,15 +34,15 @@ Reads /extlinux/extlinux.conf from THAT partition
   ↓
 Loads kernel, dtb, initramfs from THE SELECTED boot partition
   ↓
-Boots with bootpart=/rootfs= parameters from the extlinux.conf:
-  - boot-a/extlinux.conf → bootpart=/dev/mmcblk0p20p1, rootfs=/dev/mmcblk0p20p5 (rootfs-a)
-  - boot-b/extlinux.conf → bootpart=/dev/mmcblk0p20p2, rootfs=/dev/mmcblk0p20p6 (rootfs-b)
+Boots the extlinux.conf label of the active slot:
+  - linux_A → bootpart=/dev/mmcblk0p20p1, rootfs=/dev/mmcblk0p20p5 (rootfs-a)
+  - linux_B → bootpart=/dev/mmcblk0p20p2, rootfs=/dev/mmcblk0p20p6 (rootfs-b)
 ```
 
 **This means:**
 - ✅ Each slot has **truly independent** kernel, dtb, and initramfs
 - ✅ boot-a and boot-b can contain **different kernel versions**
-- ✅ Each boot partition has its own extlinux.conf with appropriate rootfs= parameter
+- ✅ Both boot partitions carry the same extlinux.conf, with labels `linux_A` (rootfs p5) and `linux_B` (rootfs p6); lk2nd boots the label of the active slot
 - ✅ lk2nd automatically selects the correct partition based on BOOT_ORDER
 - ✅ True A/B redundancy at both boot and rootfs levels
 
@@ -291,6 +291,6 @@ path=/etc/my-config.conf
 ## Resources
 
 - [Official RAUC Documentation](https://rauc.readthedocs.io/)
-- [Partitioning Notes](../../docs/partitioning.md)
-- [Fairphone 2 Documentation](../../docs/fairphone2.md)
-- [Bootloader Documentation](../../docs/bootloader.md)
+- [Partitioning Notes](../../../docs/partitioning.md)
+- [Fairphone 2 Documentation](../../../docs/fairphone2.md)
+- [Bootloader Documentation](../../../docs/bootloader.md)

@@ -1,4 +1,6 @@
-# Reference corpus — Fairphone 2 / msm8974pro (LAB-OPERATIONS.md §2.3 / §2.4)
+# Reference corpus — Fairphone 2 / msm8974pro (6.18 investigation)
+
+A dated record for the experimental 6.18 defconfigs (`fairphone2_nodvfs`, `_baseline`, `_vanilla618`, `_612d3`). The product images (`fairphone2_lime_defconfig`, `fairphone2_defconfig`) use `6.12/release` at `d48f602`.
 
 Written 2026-07-30 (campaign session 1). Every fact below carries its source;
 re-verify before trusting anything marked *pending validation*.
@@ -7,7 +9,7 @@ re-verify before trusting anything marked *pending validation*.
 
 | Role | Tree | Ref / commit | Validation |
 |---|---|---|---|
-| **Mainline base** (develop + ship) | `github.com/mlainez/linux-msm8x74` (this fork, tracks `stable/linux-6.18.y`) | campaign vehicle pin: `1a41629d475842fb5033a0a9ba61fdc9c84299b8` = `6.18/topic/cx-corner-idle-reset` (= `6.18/rc` tree + revert of vote-by-rate, see below) | Exact tree (modulo one uncommitted hfpll patch) running on the DUT 2026-07-30, boots to multi-user, CX pinned confirmed live via genpd |
+| **Mainline base** (6.18 investigation) | `github.com/mlainez/linux-msm8x74` (this fork, tracks `stable/linux-6.18.y`) | campaign vehicle pin: `1a41629d475842fb5033a0a9ba61fdc9c84299b8` = `6.18/topic/cx-corner-idle-reset` (= `6.18/rc` tree + revert of vote-by-rate, see below) | Exact tree (modulo one uncommitted hfpll patch) running on the DUT 2026-07-30, boots to multi-user, CX pinned confirmed live via genpd |
 | **Community fork** (cherry-pick source) | `github.com/msm8974-mainline/linux` | local clone `~/Projects/linux-msm8974-upstream` (fetched 2026-03-31); pmaports builds tag `v6.15.11-msm8974` | pmaports `device/testing/linux-postmarketos-qcom-msm8974/APKBUILD` (maintainer Luca Weiss); project is EOL for this fork's purposes — patches owned here since 6.18 |
 | **Downstream / vendor** (register-level truth) | `FairphoneMirrors/android_kernel_fairphone_msm8974` = remote `fairphone` in the kernel repo; **reference ref: `fairphone/rel/10/fp2/22.08.0-rel`** (`e61ed9bae4e7`, fetched 2026-07-30) | pmaports' downstream pin `284400aea4b9` (LineageOS mirror) is an **ancestor** of 22.08 — the lineages converge | **partial** (probed 2026-07-30): oracle runs Android 10 `23.02.0-rel`, kernel `3.4.113-perf-ge8679ce1538`; that commit is NOT in the mirror (it ends at 22.08). Adopted 22.08 head as reference — clock/rail/PVS tables are stable across point releases; revisit if a 23.02 source drop is located. |
 

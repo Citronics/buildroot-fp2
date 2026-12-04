@@ -10,9 +10,9 @@ The second bootloader is [U-Boot](https://github.com/Citronics/u-boot), the same
 2. Try it once without flashing: `fastboot boot u-boot-fp2.img`
 3. Flash it: `fastboot flash boot u-boot-fp2.img`
 
-U-Boot looks for a partition holding `extlinux/extlinux.conf`, in this order: a USB disk, the microSD card, then the image written to the eMMC's userdata partition. On the Lime carrier in Default mode the phone's USB port is a host and the USB disk sits on the carrier's hub; in Debug mode, and on the phone, the port is a USB device and there is no USB disk to boot.
+U-Boot looks for a partition holding `extlinux/extlinux.conf`, in this order: a USB disk, the microSD card, then the image written to the eMMC's userdata partition. On the Lime carrier in Default mode the phone's USB port is a host and the USB disk sits on the carrier's hub; in Debug mode, and on the phone without an OTG adapter, the port is a USB device and U-Boot skips USB disks (an OTG adapter, or `setenv usb_mode host`, makes it a host).
 
-The image's `extlinux.conf` has two entries: `lime-rig` (the Lime carrier: no display, the carrier's supply limits) and `fairphone2` (the phone with its display). The Lime image starts `lime-rig`, the phone image `fairphone2`; pick the other in U-Boot's menu on the serial console.
+The image's `extlinux.conf` has two entries: `lime-rig` (the Lime carrier: no display, the carrier's supply limits) and `fairphone2` (the phone with its display). The Lime image starts `lime-rig`, the phone image `fairphone2`. To start the other one, change `default` in `extlinux/extlinux.conf` on the image's first partition, or at the U-Boot prompt (a key on the serial console during the boot delay) run `setenv pxe_label_override fairphone2; saveenv; boot` (or `lime-rig`).
 
 A U-Boot installed over an older one keeps the older one's saved environment: run `env default -a; saveenv` at its prompt once.
 
