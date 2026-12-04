@@ -6,6 +6,8 @@ This repository builds Buildroot images for the Citronics supported devices:
 
 All of them boot with the Citronics U-Boot, which they build.
 
+These images are examples to start a product from, not products: they log in as `root` with the password `root`, over SSH too. Change the password, or the login, before putting a board on a network you do not control.
+
 The Fairphone 2 images run the same kernel (6.12, [linux-msm8x74](https://github.com/mlainez/linux-msm8x74) `6.12/release`), initramfs and U-Boot as the Citronics Debian images. The [bootloader documentation](./docs/bootloader.md) explains how the phone starts them, the [partitioning documentation](./docs/partitioning.md) how the eMMC is used.
 
 Built images are published on the [releases page](https://github.com/Citronics/buildroot-fp2/releases): `nightly` from `main`, and one release per `v*` tag.
