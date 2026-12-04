@@ -2,7 +2,9 @@
 
 This repository builds Buildroot images for the Citronics supported devices:
 * [Fairphone 2](./docs/fairphone2.md), on the Lime carrier board (`fairphone2_lime_defconfig`) or as a phone (`fairphone2_defconfig`)
-* Lemon
+* Lemon (`lemon_defconfig`), and an A/B update example with RAUC (`lemon_rauc_defconfig`, see its [README](./buildroot-external/board/lemon_rauc/README.md))
+
+All of them boot with the Citronics U-Boot, which they build.
 
 The Fairphone 2 images run the same kernel (6.12, [linux-msm8x74](https://github.com/mlainez/linux-msm8x74) `6.12/release`), initramfs and U-Boot as the Citronics Debian images. The [bootloader documentation](./docs/bootloader.md) explains how the phone starts them, the [partitioning documentation](./docs/partitioning.md) how the eMMC is used.
 

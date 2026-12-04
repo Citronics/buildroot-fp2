@@ -18,4 +18,4 @@ A U-Boot installed over an older one keeps the older one's saved environment: ru
 
 ## Lemon
 
-The Lemon board is powered by a Fairphone 2 and still boots with the [Citronics lk2nd](https://github.com/Citronics/lk2nd-noscreen), which works without a screen: `fastboot flash boot` its image.
+The Lemon board is powered by a Fairphone 2 and boots with the same U-Boot: `lemon_defconfig` and `lemon_rauc_defconfig` build it too, as `output/images/u-boot-fp2.img`. Their images are written to the eMMC's userdata partition (`fastboot flash userdata output/images/sdcard.img`). The Lemon image boots the `extlinux.conf` of its first partition; the RAUC image boots the `boot.scr` of its first partition, which chooses the A/B slot (see the [lemon_rauc README](../buildroot-external/board/lemon_rauc/README.md)).
