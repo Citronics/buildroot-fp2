@@ -1,0 +1,23 @@
+# Kernel modules of the initramfs, by name, with their dependencies: the list
+# of the debos images' initramfs. Names the kernel builds in are skipped.
+# usb-storage and uas let it find a root on a USB disk.
+usb-storage
+uas
+btrfs
+f2fs
+vfat
+ext4
+dm-crypt
+loop
+xts
+evdev
+uinput
+nls_ascii
+nls_cp437
+nls_iso8859_1
+nls_utf8
+usb_f_acm
+usb_f_ncm
+usb_f_mass_storage
+usb_f_rndis
+ci_hdrc

@@ -1,0 +1,5 @@
+auto lo
+iface lo inet loopback
+
+# usb0, the USB network link, is added at boot by S38citronics-net-id with
+# addresses derived from the board's eMMC serial.
