@@ -1,20 +1,21 @@
 # Bootloader
 
-Since Citronics boards rely on old android devices, it's not always possible to replace the stock bootloader. In most cases, it won't be possible. So we use the stock bootloader as a first level bootloader, that then launches a second level bootloader which in turn will boot the provided linux kernels.
-
-This second level bootloader is flashed on the Android `boot` partition. This is where the stock bootloader checks for a kernel to boot.
+Citronics boards are built on phones whose own bootloader cannot be replaced. It loads a second bootloader from the Android `boot` partition, where it expects a kernel, and that one boots Linux.
 
 ## Fairphone 2
 
-For the Fairphone 2, the second level bootloader that is used is called [lk2nd](https://github.com/msm8916-mainline/lk2nd). On a barebone Fairphone 2 with screen attached, you can simply use one of the releases on their github page.
+The second bootloader is [U-Boot](https://github.com/Citronics/u-boot), the same as for the Citronics Debian images. The Fairphone 2 images build it: `output/images/u-boot-fp2.img`, also on the [U-Boot releases page](https://github.com/Citronics/u-boot/releases).
 
-1. Download latest lk2nd image here: [lk2nd-msm8974.img](https://github.com/msm8916-mainline/lk2nd/releases/download/20.0/lk2nd-msm8974.img)
-2. Reboot your fp2 in fastboot mode.
-3. Run `fastboot flash boot lk2nd-msm8974.img`
-4. Reboot your phone.
+1. Reboot the phone in fastboot mode (Volume down while powering on).
+2. Try it once without flashing: `fastboot boot u-boot-fp2.img`
+3. Flash it: `fastboot flash boot u-boot-fp2.img`
 
-If you don't have a screen, you'll need to use a [Citronics forked version](https://github.com/Citronics/lk2nd-noscreen) which will work without screen.
+U-Boot looks for a partition holding `extlinux/extlinux.conf`, in this order: a USB disk, the microSD card, then the image written to the eMMC's userdata partition. On the Lime carrier in Default mode the phone's USB port is a host and the USB disk sits on the carrier's hub; in Debug mode, and on the phone, the port is a USB device and there is no USB disk to boot.
+
+The image's `extlinux.conf` has two entries: `lime-rig` (the Lime carrier: no display, the carrier's supply limits) and `fairphone2` (the phone with its display). The Lime image starts `lime-rig`, the phone image `fairphone2`; pick the other in U-Boot's menu on the serial console.
+
+A U-Boot installed over an older one keeps the older one's saved environment: run `env default -a; saveenv` at its prompt once.
 
 ## Lemon
 
-The Lemon board is powered by a Fairphone 2, follow the above instructions about using the [Citronics forked version](https://github.com/Citronics/lk2nd-noscreen)
+The Lemon board is powered by a Fairphone 2 and still boots with the [Citronics lk2nd](https://github.com/Citronics/lk2nd-noscreen), which works without a screen: `fastboot flash boot` its image.

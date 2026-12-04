@@ -8,7 +8,7 @@ The Fairphone 2 is the smartphone powering the Lemon board from Citronics.
 | GPU                  | Qualcomm Adreno 330 GPU @ 578 Mhz                                 |
 | Memory               | 2 GB LPDDR3 RAM                                                   |
 | Storage              | eMMC ~20 GB on userdata partition                                 |
-| Linux kernel         | 6.1x.y linux-msm8x74 mainline fork                                |
+| Linux kernel         | 6.12.y linux-msm8x74 mainline fork (`6.12/release`)               |
 | IEx terminal         | Built-in screen or USB keyboard                                   |
 | GPIO, I2C, SPI       | Limited (led, vibration motor, but no external capabilities)      |
 | ADC                  | No                                                                |

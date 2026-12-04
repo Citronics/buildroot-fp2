@@ -21,7 +21,7 @@ image userdata.img {
 }
 ```
 
-Since you want to simply "replace" the content on the userdata partition, your output image `userdata.img` in this example, should not have a partition table of its own. You can then use the regular kernel params, such as `root=/dev/mmcblk0p20` to have the kernel automatically mount the rootfs. There is no need for an initramfs in this case. This configuration is what you will find in the basic fairphone 2 buildroot configuration [here](../buildroot-external/board/fairphone2/).
+Since you want to simply "replace" the content on the userdata partition, your output image `userdata.img` in this example, should not have a partition table of its own. You can then use the regular kernel params, such as `root=/dev/mmcblk0p20` to have the kernel automatically mount the rootfs. There is no need for an initramfs in this case. Such an image boots only from the eMMC.
 
 ### I need to split my boot partition from my root partition or have a more complex setup
 
@@ -43,6 +43,8 @@ When building a firmware for the fairphone 2 or a fairphone 2 powered board like
 When we flash this entire image on the userdata partition, our boot partition will be at `/dev/mmcblk0p20p1`, our rootfs at `/dev/mmcblk0p20p2` and the application partition at `/dev/mmcblk0p20p3`.
 
 Mounting such "subpartitions" is not something the kernel supports out of the box, and we need a tool like `kpartx` to map them to device files we can use. That's what the initramfs does. It is included in this system thanks to the [citronics-initramfs](https://github.com/Citronics/initramfs) package present in this repository.
+
+The Fairphone 2 images (`fairphone2_lime_defconfig`, `fairphone2_defconfig`) are built this way: an MBR with a `/boot` partition (ext2) and the root (ext4), named by UUID (`rootfs=UUID=… bootpart=UUID=…`). The initramfs looks for them on a USB disk, the microSD card, then in the eMMC's userdata partition, so the same image boots from any of the three, and grows the root to the end of its disk on the first boot.
 
 ### I want to have rootfs redundency and A/B partitioning
 

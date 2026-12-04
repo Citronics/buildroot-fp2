@@ -1,22 +1,40 @@
 # Buildroot for Citronics boards
 
-This repository will allow you to build a buildroot image for the Citronics supported devices:
-* [Fairphone 2](./docs/fairphone2.md)
+This repository builds Buildroot images for the Citronics supported devices:
+* [Fairphone 2](./docs/fairphone2.md), on the Lime carrier board (`fairphone2_lime_defconfig`) or as a phone (`fairphone2_defconfig`)
 * Lemon
 
-These systems don't include a bootloader by default. You can find some important information about it in the [bootloader documentation](./docs/bootloader.md).
+The Fairphone 2 images run the same kernel (6.12, [linux-msm8x74](https://github.com/mlainez/linux-msm8x74) `6.12/release`), initramfs and U-Boot as the Citronics Debian images. The [bootloader documentation](./docs/bootloader.md) explains how the phone starts them, the [partitioning documentation](./docs/partitioning.md) how the eMMC is used.
 
-If you want to understand how partitioning is used, or you plan on implementing a more complex partition table, then head out to the [partitioning documentation](./docs/partitioning.md)
+Built images are published on the [releases page](https://github.com/Citronics/buildroot-fp2/releases): `nightly` from `main`, and one release per `v*` tag.
 
-## Build the buildroot system
+## Build a Fairphone 2 image
 
-1. Run `cd buildroot && make BR2_EXTERNAL=../buildroot-external/ fairphone2_defconfig` # Or another defconfig
-2. Run `make BR2_EXTERNAL=../buildroot-external/ all`
-3. Reboot your device in fastboot mode.
-4. Run `fastboot flash userdata output/images/sdcard.img`
-5. Reboot your device
-6. With your device plugged to your computer via USB, you should see a new network interface, it should be assigned the 10.0.42.2 ip automatically (the fp2 will be 10.0.42.1)
-7. Type `ssh root@10.0.42.1`, password is `root`
+```sh
+git clone --recurse-submodules https://github.com/Citronics/buildroot-fp2.git
+cd buildroot-fp2
+make -C buildroot O=$PWD/output BR2_EXTERNAL=$PWD/buildroot-external fairphone2_lime_defconfig
+make -C output
+```
+
+`output/images` then holds:
+
+* `buildroot-lime-fp2.img` (`buildroot-fp2.img` for `fairphone2_defconfig`): the disk image, a `/boot` partition and the root, both found by UUID
+* `u-boot-fp2.img`: U-Boot, built from [Citronics/u-boot](https://github.com/Citronics/u-boot), as the boot image the phone's bootloader loads
+
+## Install
+
+1. Install U-Boot once: with the phone in fastboot mode, `fastboot flash boot u-boot-fp2.img` ([details](./docs/bootloader.md)).
+2. Decompress a downloaded image (`xz -d buildroot-lime-fp2.img.xz`) and write it to one of:
+   * a USB disk or a microSD card, the whole disk and not a partition: `dd if=buildroot-lime-fp2.img of=/dev/sdX bs=4M conv=fsync`. U-Boot boots a USB disk first, then the microSD card, then the eMMC.
+   * the eMMC, as a sparse image (`img2simg` is in Debian's `android-sdk-libsparse-utils`), with the phone in fastboot mode:
+     ```sh
+     img2simg buildroot-lime-fp2.img sparse-buildroot-lime-fp2.img
+     fastboot flash userdata sparse-buildroot-lime-fp2.img
+     ```
+3. Boot. The first boot grows the root filesystem to the end of its disk.
+
+Log in on the serial console (`ttyMSM0`, 115200) or with `ssh root@<address>`, password `root`. When the phone's USB port is a USB device (always on the phone, in Debug mode on the Lime), the phone is a USB network adapter: it takes the first address of a /30 in 10.250.0.0/16 derived from its eMMC serial, and gives the computer the second by DHCP (`ip addr` on the computer shows it).
 
 ## Standard buildroot README
 
