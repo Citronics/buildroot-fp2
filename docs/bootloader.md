@@ -14,7 +14,7 @@ U-Boot looks for a partition holding `extlinux/extlinux.conf`, in this order: a 
 
 The image's `extlinux.conf` has two entries: `lime-rig` (the Lime carrier: no display, the carrier's supply limits) and `fairphone2` (the phone with its display). The Lime image starts `lime-rig`, the phone image `fairphone2`. To start the other one, change `default` in `extlinux/extlinux.conf` on the image's first partition, or at the U-Boot prompt (a key on the serial console during the boot delay) run `setenv pxe_label_override fairphone2; saveenv; boot` (or `lime-rig`).
 
-A U-Boot installed over an older one keeps the older one's saved environment: run `env default -a; saveenv` at its prompt once.
+A U-Boot installed over an older one resets the environment the older one saved, keeping `pxe_label_override`, `usb_mode` and `bootdelay`.
 
 ## Lemon
 
