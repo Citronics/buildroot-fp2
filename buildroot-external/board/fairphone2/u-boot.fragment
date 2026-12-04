@@ -1,0 +1,5 @@
+# Built from a tarball, U-Boot cannot read its version from git: name the
+# Citronics U-Boot release of BR2_TARGET_UBOOT_CUSTOM_REPO_VERSION, which
+# must change with it.
+CONFIG_LOCALVERSION="-00131-g3179b5b75c86"
+# CONFIG_LOCALVERSION_AUTO is not set
