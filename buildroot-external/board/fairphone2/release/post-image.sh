@@ -39,10 +39,6 @@ cfg="$BUILD_DIR/genimage-fp2.cfg"
 sed "s/@IMAGE@/$IMAGE/" "$(dirname "$0")/genimage.cfg" > "$cfg"
 support/scripts/genimage.sh -c "$cfg"
 
-# U-Boot, as the Android boot image LK loads in place of a kernel
-uboot_dir=$(ls -d "$BUILD_DIR"/uboot-*/ | head -n1)
-"$HOST_DIR/bin/python3" "$uboot_dir/citronics/mkbootimg.py" \
-	--kernel "$BINARIES_DIR/u-boot.bin" \
-	--output "$BINARIES_DIR/u-boot-fp2.img"
+"$(dirname "$0")/../u-boot-image.sh"
 
 echo "post-image.sh: $BINARIES_DIR/$IMAGE (root UUID $ROOT_UUID), $BINARIES_DIR/u-boot-fp2.img"
