@@ -1,0 +1,23 @@
+#!/bin/sh
+# usb0, the USB network link: the gadget, then its address, DHCP range and
+# MAC from the eMMC serial (citronics-net-id), then the link itself. On the
+# Lime carrier in Default mode the USB port is a host and there is no usb0:
+# udev sets it up when it appears (71-citronics-usb0.rules).
+
+case "$1" in
+start)
+	/usr/libexec/usb-gadget-setup >/dev/null
+	/usr/libexec/citronics-net-id
+	if [ -e /sys/class/net/usb0 ]; then
+		/usr/libexec/citronics-usb0-up boot
+	else
+		touch /run/citronics-net-id.done
+	fi
+	;;
+stop|restart|reload)
+	;;
+*)
+	echo "Usage: $0 {start}"
+	exit 1
+	;;
+esac

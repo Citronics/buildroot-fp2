@@ -1,0 +1,17 @@
+#!/bin/sh
+# citronics-usb0-up boot|hotplug: give usb0 its MAC and the address of
+# /etc/network/interfaces.d/usb0, which citronics-net-id writes at boot.
+# usb0 appearing before that (the boot's coldplug) gets only its MAC: the
+# boot script brings it up. usb0 appearing after it restarts the DHCP
+# server, so it serves the link.
+f=/etc/network/interfaces.d/usb0
+ready=/run/citronics-net-id.done
+
+/usr/libexec/citronics-net-id mac
+[ "$1" = boot ] && touch "$ready"
+[ -e "$ready" ] && [ -r "$f" ] || exit 0
+ifdown -i "$f" usb0 >/dev/null 2>&1
+ifup -i "$f" usb0
+if [ "$1" != boot ] && [ -x /etc/init.d/S80dhcp-server ]; then
+	/etc/init.d/S80dhcp-server restart
+fi

@@ -1,0 +1,28 @@
+config BR2_PACKAGE_CITRONICS_FP2
+	bool "citronics-fp2"
+	depends on BR2_PACKAGE_HAS_UDEV
+	depends on BR2_INIT_BUSYBOX || BR2_INIT_SYSV
+	select BR2_PACKAGE_BASH # usb-gadget-setup
+	select BR2_PACKAGE_IPROUTE2
+	help
+	  The Fairphone 2 system scripts of the Citronics Debian images,
+	  from github.com/Citronics/deb-packages, run by sysvinit and
+	  udev:
+	  - usb0, the USB network gadget, with an address, a DHCP range
+	    and a MAC derived from the eMMC serial (citronics-net-id),
+	    set up at boot and whenever the USB port turns into a device
+	  - a MAC from the eMMC serial for a Wi-Fi interface without one
+
+if BR2_PACKAGE_CITRONICS_FP2
+
+config BR2_PACKAGE_CITRONICS_FP2_POWER_BUDGET
+	bool "Limeboard CPU power budget"
+	help
+	  Limit the CPUs to what the Limeboard's supply carries without a
+	  battery (3.31 W, 1574 MHz), through the powercap DTPM package
+	  zone. Override it in /etc/default/citronics-power-budget.
+
+endif
+
+comment "citronics-fp2 needs udev and the busybox or sysvinit init"
+	depends on !BR2_PACKAGE_HAS_UDEV || !(BR2_INIT_BUSYBOX || BR2_INIT_SYSV)

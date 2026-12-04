@@ -1,0 +1,15 @@
+#!/bin/sh
+# The Limeboard's CPU power budget, once udev has created the devices; udev
+# applies it again if the power zone appears later.
+
+case "$1" in
+start)
+	/usr/libexec/citronics-power-budget
+	;;
+stop|restart|reload)
+	;;
+*)
+	echo "Usage: $0 {start}"
+	exit 1
+	;;
+esac
