@@ -3,7 +3,6 @@ Mount rootfs and boot partitions as read-only
 Mount rootfs and boot partitions with the 'ro' flag to ensure
 they are mounted read-only for better system integrity.
 
-Signed-off-by: Marc <marc@citronics.com>
 
 --- a/initramfs/usr/share/citronics-initramfs/functions.sh
 +++ b/initramfs/usr/share/citronics-initramfs/functions.sh

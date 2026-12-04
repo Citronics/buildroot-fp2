@@ -1,15 +1,50 @@
 config BR2_PACKAGE_CITRONICS_INITRAMFS
-        bool "Citronics initramfs"
-        depends on !BR2_STATIC_LIBS
-        depends on BR2_USE_MMU
-        depends on BR2_TOOLCHAIN_HAS_THREADS
-        depends on BR2_INSTALL_LIBSTDCPP
-        select BR2_PACKAGE_BUSYBOX
-        select BR2_PACKAGE_UNUDHCPD
-        select BR2_PACKAGE_MULTIPATH_TOOLS
-        select BR2_PACKAGE_PARTED
-        select BR2_PACKAGE_E2FSPROGS
-        select BR2_PACKAGE_E2FSPROGS_RESIZE2FS
-        select BR2_PACKAGE_UTIL_LINUX_BINARIES
-        help
-          Builds and installs citronics initramfs.
+	bool "Citronics initramfs"
+	depends on BR2_LINUX_KERNEL
+	depends on !BR2_STATIC_LIBS
+	depends on BR2_USE_MMU
+	depends on BR2_TOOLCHAIN_HAS_THREADS
+	depends on BR2_INSTALL_LIBSTDCPP
+	select BR2_PACKAGE_BUSYBOX
+	select BR2_PACKAGE_UNUDHCPD
+	select BR2_PACKAGE_MULTIPATH_TOOLS
+	select BR2_PACKAGE_PARTED
+	select BR2_PACKAGE_E2FSPROGS
+	select BR2_PACKAGE_E2FSPROGS_RESIZE2FS
+	select BR2_PACKAGE_UTIL_LINUX
+	select BR2_PACKAGE_UTIL_LINUX_BINARIES
+	select BR2_PACKAGE_KMOD
+	select BR2_PACKAGE_KMOD_TOOLS
+	help
+	  The Citronics initramfs (github.com/Citronics/initramfs) as
+	  initramfs.gz in the images directory: it finds the root by UUID
+	  on a USB disk, the microSD card or the eMMC, maps a disk image
+	  written to the userdata partition, grows the root, and sets the
+	  machine ID from the board's serial number.
+
+if BR2_PACKAGE_CITRONICS_INITRAMFS
+
+config BR2_PACKAGE_CITRONICS_INITRAMFS_VERSION
+	string "version"
+	default "v1.1.2.8"
+	help
+	  A tag or commit of github.com/Citronics/initramfs.
+
+config BR2_PACKAGE_CITRONICS_INITRAMFS_MODULES
+	string "kernel modules"
+	help
+	  A file listing the kernel modules of the initramfs, one name
+	  per line ('#' starts a comment); their dependencies come along.
+	  Empty: the list in this package's directory, as paths under
+	  /lib/modules/<kernel version>.
+
+config BR2_PACKAGE_CITRONICS_INITRAMFS_DEVICEINFO
+	string "deviceinfo"
+	help
+	  The deviceinfo file of the board. Empty:
+	  board/<defconfig name>/overlay/usr/share/deviceinfo/deviceinfo.
+
+endif
+
+comment "Citronics initramfs needs a Linux kernel"
+	depends on !BR2_LINUX_KERNEL
