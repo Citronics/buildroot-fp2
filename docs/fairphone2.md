@@ -16,7 +16,7 @@ The Fairphone 2 runs these images on the Lime carrier board (`fairphone2_lime_de
 | UART                 | [See UART](#uart)                                                 |
 | Display              | 5" IPS LCD 1080x1920px HD 446 ppi                                 |
 | Camera               | Yes but not supported                                             |
-| Ethernet             | No                                                                |
+| Ethernet             | Phone: no. Lime: the carrier's Ethernet port (USB, DHCP) in Default mode |
 | WiFi                 | Yes                                                               |
 | Bluetooth            | Yes (BlueZ) [See Bluetooth](#bluetooth)                           |
 | Audio                | Yes but not supported                                             |
@@ -31,7 +31,7 @@ The base image includes firmware and drivers for the wcn36xx wifi device onboard
 
 ## UART
 
-A UART port is available (`ttyMSM0`) but requires disassembling the phone and soldering wires on the motherboard. For more information, please refer to this [discussion thread](https://forum.fairphone.com/t/information-about-the-debug-connector-on-the-fp2/23746/2)
+The serial console is `ttyMSM0`, 115200 8N1. On the Lime carrier it is on the FP2 UART header ([wiki](https://wiki.citronics.eu/w/index.php?title=UART)). On the phone it requires disassembling the phone and soldering wires on the motherboard: see this [discussion thread](https://forum.fairphone.com/t/information-about-the-debug-connector-on-the-fp2/23746/2).
 
 ## Bluetooth
 
@@ -42,7 +42,7 @@ Bluetooth is supported through the BlueZ stack: dbus and bluetoothd start at boo
 The modem is a QMI device driven by ModemManager. udev, rmtfs, ModemManager and the modem-setup scripts start at boot; the modem appears about 35 s after boot (`mmcli -L`). Mobile data:
 
 1. Make sure you can access your FP2 via ssh or UART
-2. Use `nmcli connection add type gsm ifname '*' con-name gsm apn <YOUR APN>`
+2. Use `nmcli connection add type gsm ifname '*' con-name gsm apn <YOUR APN> gsm.initial-eps-bearer-apn <YOUR APN>` (the APN the modem attaches to LTE with: left at another operator's, LTE fails or the phone stays on 2G)
 3. Then type `nmcli connection up gsm`
 
 ## Limeboard header (GPIO, I2C, SPI, ADC, UART)

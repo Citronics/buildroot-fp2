@@ -6,7 +6,7 @@ Citronics boards are built on phones whose own bootloader cannot be replaced. It
 
 The second bootloader is [U-Boot](https://github.com/Citronics/u-boot), the same as for the Citronics Debian images. The Fairphone 2 images build it: `output/images/u-boot-fp2.img`, also on the [U-Boot releases page](https://github.com/Citronics/u-boot/releases).
 
-1. Reboot the phone in fastboot mode (Volume down while powering on).
+1. Reboot the phone in fastboot mode: Volume down while powering on; on the Lime carrier, Debug mode with the `DWN` and `TRIG` pins of the FP2 connector shorted at power-up ([wiki](https://wiki.citronics.eu/w/index.php?title=Board_configurations#Fastboot_/_recovery_access)).
 2. Try it once without flashing: `fastboot boot u-boot-fp2.img`
 3. Flash it: `fastboot flash boot u-boot-fp2.img`
 
@@ -14,7 +14,9 @@ U-Boot looks for a partition holding `extlinux/extlinux.conf`, in this order: a 
 
 The image's `extlinux.conf` has two entries: `lime-rig` (the Lime carrier: no display, the carrier's supply limits) and `fairphone2` (the phone with its display). The Lime image starts `lime-rig`, the phone image `fairphone2`. To start the other one, change `default` in `extlinux/extlinux.conf` on the image's first partition, or at the U-Boot prompt (a key on the serial console during the boot delay) run `setenv pxe_label_override fairphone2; saveenv; boot` (or `lime-rig`).
 
-A U-Boot installed over an older one resets the environment the older one saved, keeping `pxe_label_override`, `usb_mode` and `bootdelay`.
+A U-Boot installed over an older one resets the environment the older one saved, keeping `pxe_label_override`, `usb_mode` and `bootdelay`. Update U-Boot with the same `fastboot flash boot` from LK fastboot.
+
+The Buildroot images have no package manager: update a board by flashing a newer image, which replaces everything on it, data included.
 
 ## Lemon
 
