@@ -1,10 +1,10 @@
 # Fairphone 2
 
-The Fairphone 2 runs these images on the Lime carrier board (`fairphone2_lime_defconfig`) or as a phone (`fairphone2_defconfig`); it also powers the Lemon board. The Limeboard header and Home Assistant sections apply to the Lime image only.
+The Fairphone 2 runs these images on the Lime carrier board (`fairphone2_lime_defconfig`) or as a phone (`fairphone2_defconfig`); it also powers the Lemon board. Both images boot the phone and the Lime carrier: U-Boot chooses the device tree at each boot ([bootloader](./bootloader.md)); the Lime image adds the Limeboard's packages. The Limeboard header and Home Assistant sections apply to the Lime image only.
 
 | Feature              | Description                                                       |
 | -------------------- | ----------------------------------------------------------------- |
-| CPU                  | 4x2.26 Ghz Qualcomm Snapdragon 801 (ARMv7); the Lime image caps it at 1574 MHz ([power budget](#lime-cpu-power-budget)) |
+| CPU                  | 4x2.26 Ghz Qualcomm Snapdragon 801 (ARMv7); capped at 1574 MHz without a battery ([power budget](#cpu-power-budget-without-a-battery)) |
 | GPU                  | Qualcomm Adreno 330 GPU @ 578 Mhz                                 |
 | Memory               | 2 GB LPDDR3 RAM                                                   |
 | Storage              | eMMC ~20 GB on userdata partition                                 |
@@ -76,9 +76,9 @@ By hand: `dfu-util -e` reboots the STM32 into its ROM bootloader (also reached b
 
 The board appears under Settings > Devices & services > MQTT. Entities, MQTT topics and design: the [limeboard-ha README](https://github.com/Citronics/limeboard-extras/blob/v1.0.6/limeboard-ha/README.md).
 
-## Lime: CPU power budget
+## CPU power budget without a battery
 
-The Lime carrier has no battery to absorb current peaks: the Lime image limits the CPUs to what its weakest supply carries (3.31 W, 1574 MHz), through the kernel's powercap DTPM zone. `limeboard-config cpu-budget LEVEL` (`default`, `medium`, `high` or `yolo`, no limit) changes it now and at boot; `CPU_BUDGET_UW` in `/etc/default/citronics-power-budget` sets it in microwatts.
+The Lime carrier has no battery to absorb current peaks, nor does a phone whose battery is removed: without a battery the images limit the CPUs to what the weakest supply carries (3.31 W, 1574 MHz), through the kernel's powercap DTPM zone; with one the CPUs are not limited. U-Boot reports the battery on the kernel command line (`citronics.battery=`); with an older U-Boot the kernel's battery supply decides, and it reports a removed battery as present. `limeboard-config cpu-budget LEVEL` (`default`, `medium`, `high` or `yolo`, no limit) changes it now and at boot; `CPU_BUDGET_UW` in `/etc/default/citronics-power-budget` sets it in microwatts.
 
 ## GPS
 

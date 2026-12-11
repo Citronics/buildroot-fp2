@@ -16,11 +16,14 @@ config BR2_PACKAGE_CITRONICS_FP2
 if BR2_PACKAGE_CITRONICS_FP2
 
 config BR2_PACKAGE_CITRONICS_FP2_POWER_BUDGET
-	bool "Limeboard CPU power budget"
+	bool "CPU power budget without a battery"
 	help
-	  Limit the CPUs to what the Limeboard's supply carries without a
-	  battery (3.31 W, 1574 MHz), through the powercap DTPM package
-	  zone. Override it in /etc/default/citronics-power-budget.
+	  Without a battery (the Limeboard, or a phone whose battery is
+	  removed), limit the CPUs to what the supply carries (3.31 W,
+	  1574 MHz), through the powercap DTPM package zone; with a
+	  battery, leave them unlimited. The Citronics U-Boot reports the
+	  battery as citronics.battery= on the command line. Override it
+	  in /etc/default/citronics-power-budget.
 
 endif
 

@@ -1,2 +1,5 @@
-# Apply the CPU power budget as soon as the CPU package power zone exists
+# Apply the CPU power budget as soon as the CPU package power zone exists,
+# and again when a Battery supply appears: without citronics.battery= on the
+# command line, the budget follows what that supply reports.
 ACTION=="add", SUBSYSTEM=="powercap", ATTR{name}=="package", RUN+="/usr/libexec/citronics-power-budget"
+ACTION=="add", SUBSYSTEM=="power_supply", ATTR{type}=="Battery", RUN+="/usr/libexec/citronics-power-budget"

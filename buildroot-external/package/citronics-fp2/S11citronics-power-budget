@@ -1,6 +1,6 @@
 #!/bin/sh
-# The Limeboard's CPU power budget, once udev has created the devices; udev
-# applies it again if the power zone appears later.
+# The CPU power budget when no battery is fitted, once udev has created the
+# devices; udev applies it again if the power zone appears later.
 
 case "$1" in
 start)

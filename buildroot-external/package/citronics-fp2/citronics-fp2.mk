@@ -4,7 +4,7 @@
 #
 ################################################################################
 
-CITRONICS_FP2_VERSION = 9bf462136cb0f613b22efdc4bdd0efafcf928b9f
+CITRONICS_FP2_VERSION = 5289ca70c694cb1daf2844ac7f7fa19e07cd2747
 CITRONICS_FP2_SITE = https://github.com/Citronics/deb-packages.git
 CITRONICS_FP2_SITE_METHOD = git
 CITRONICS_FP2_LICENSE = GPL-2.0+
