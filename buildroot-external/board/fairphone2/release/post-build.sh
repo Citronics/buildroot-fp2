@@ -44,29 +44,21 @@ EOF
 mkdir -p "$TARGET_DIR/boot"
 
 case "$FLAVOUR" in
-lime) default=lime-rig ;;
-phone) default=fairphone2 ;;
+lime|phone) ;;
 *) echo "post-build.sh: unknown flavour $FLAVOUR (lime or phone)" >&2; exit 1 ;;
 esac
-
 root="rootfs=UUID=$ROOT_UUID bootpart=UUID=$BOOT_UUID resize_rootfs=1"
 mkdir -p "$BINARIES_DIR/boot/extlinux"
+# One entry for the phone and the Limeboard: U-Boot picks the phone or the
+# Limeboard device tree at each boot and sets ${fdtfile} to it; fdtdir loads
+# that file from /boot. The last console is /dev/console: the serial port,
+# which the Limeboard always has.
 cat > "$BINARIES_DIR/boot/extlinux/extlinux.conf" <<EOF
-default $default
+default Fairphone2
 timeout 1
-
-# Lime carrier board without a battery pack: its device tree has the display
-# off and the 4.3 V minimum input voltage the carrier's supply needs.
-label lime-rig
+label Fairphone2
 	kernel /zImage
-	fdt /qcom-msm8974pro-fairphone-fp2-rig.dtb
+	fdtdir /
 	initrd /initramfs.gz
-	append earlycon=msm_serial_dm,0xf991e000 console=ttyMSM0,115200 $root cpufreq.default_governor=schedutil
-
-# The phone, with its display.
-label fairphone2
-	kernel /zImage
-	fdt /qcom-msm8974pro-fairphone-fp2.dtb
-	initrd /initramfs.gz
-	append earlycon=msm_serial_dm,0xf991e000 console=ttyMSM0,115200 console=tty1 msm.vram=192m msm.allow_vram_carveout=1 fbcon=rotate:1 fbcon=font:TER16x32 $root
+	append earlycon=msm_serial_dm,0xf991e000 console=tty1 console=ttyMSM0,115200 msm.vram=192m msm.allow_vram_carveout=1 fbcon=rotate:1 fbcon=font:TER16x32 $root
 EOF

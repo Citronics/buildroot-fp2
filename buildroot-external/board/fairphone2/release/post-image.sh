@@ -22,6 +22,11 @@ esac
 BOOT="$BINARIES_DIR/boot"
 cp "$BINARIES_DIR/zImage" "$BINARIES_DIR/initramfs.gz" "$BOOT/"
 cp "$BINARIES_DIR"/qcom-msm8974pro-fairphone-fp2*.dtb "$BOOT/"
+# A U-Boot older than the setup detection loads this name through fdtdir:
+# the phone tree, which also boots the Limeboard (without its second USB-A
+# port and with the phone's input voltage floor)
+mkdir -p "$BOOT/qcom"
+cp "$BOOT/qcom-msm8974pro-fairphone-fp2.dtb" "$BOOT/qcom/msm8974-fairphone-fp2.dtb"
 
 rm -f "$BINARIES_DIR/boot.ext2"
 # Under fakeroot, so that the files belong to root and not the build's user
